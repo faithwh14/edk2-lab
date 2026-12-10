@@ -26,7 +26,7 @@ GetMyBootCount(VOID)
         DEBUG((DEBUG_ERROR, "[MyBootCount] Failed to get BootCount variable %r\n", Status));
     } else {
         DEBUG((DEBUG_INFO, "[MyBootCount] Successfully get BootCount Variable Count"
-            ": %d and Enable:%s\n", mMyCountData.Count, mMyCountData.Enable ? "True" : "False"));
+            ": %u and Enable:%a\n", mMyCountData.Count, mMyCountData.Enable ? "True" : "False"));
     }
 
     return Status;
@@ -55,7 +55,7 @@ SetMyBootCount(VOID)
         DEBUG((DEBUG_ERROR, "[MyBootCount] Failed to set BootCount variable %r\n", Status));
     } else {
         DEBUG((DEBUG_INFO, "[MyBootCount] Successfully set BootCount Variable Count"
-            ": %d and Enable:%s\n", mMyCountData.Count, mMyCountData.Enable ? "True" : "False"));
+            ": %u and Enable:%a\n", mMyCountData.Count, mMyCountData.Enable ? "True" : "False"));
     }
 
     return Status;
