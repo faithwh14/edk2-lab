@@ -396,7 +396,7 @@ INF MdeModulePkg/Universal/SmbiosMeasurementDxe/SmbiosMeasurementDxe.inf
 !endif
 
 INF MyDumpPkg/MyDumpDxe/MyDumpDxe.inf
-
+INF MyBootCountPkg/MyBootCountDxe/MyBootCountDxe.inf
 ################################################################################
 
 [FV.FVMAIN_COMPACT]
