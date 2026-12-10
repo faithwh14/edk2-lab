@@ -3,3 +3,6 @@
     PACKAGE_NAME = MyBootCountPkg
     PACKAGE_GUID = 55d8466d-7ef2-4619-8381-3ea226c31038
     PACKAGE_VERSION = 0.1
+
+[Variables]
+    guid = { 0x6b17d8aa, 0x72ad, 0x49da, { 0x9f, 0xe2, 0x45, 0x67, 0xab, 0x8f, 0xb9, 0x5c }}
