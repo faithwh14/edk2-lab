@@ -1,0 +1,23 @@
+[Defines]
+  INF_VERSION = 0x00010005
+  BASE_NAME = MyEduDriverDxe
+  FILE_GUID = AC1D035E-6B68-4897-A6E9-0E03E327C946
+  MODULE_TYPE = UEFI_DRIVER
+  ENTRY_POINT = MyEduDriverDxeEntry
+  VERSION_STRING = 1.0
+
+[Sources]
+  MyEduDriverDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MyEduDriverPkg/MyEduDriverPkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  DebugLib
+  UefiBootServicesTableLib
+  UefiLib
+
+# [Depex]
+#   TRUE

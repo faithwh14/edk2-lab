@@ -1202,5 +1202,6 @@
 !endif
 
 MyDumpPkg/MyDumpDxe/MyDumpDxe.inf
-MyBootCountPkg/MyBootCountDxe/MyBootCountDxe.inf
+MyEduDriverPkg/MyEduDriverDxe/MyEduDriverDxe.inf
+
 
