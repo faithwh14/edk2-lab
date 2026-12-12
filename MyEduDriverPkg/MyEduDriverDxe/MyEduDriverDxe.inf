@@ -19,5 +19,9 @@
   UefiBootServicesTableLib
   UefiLib
 
+[Protocols]
+  gEfiDriverBindingProtocolGuid
+  gEfiPciIoProtocolGuid
+
 # [Depex]
 #   TRUE

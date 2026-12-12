@@ -7,9 +7,10 @@
 #include <IndustryStandard/Pci.h>
 
 
-// typedef EFI_STATUS (*MY_DRIVER_START)(VOID);
-// typedef EFI_STATUS (*MY_DRIVER_SUPPORTED)(VOID);
-// typedef EFI_STATUS (*MY_DRIVER_STOP)(VOID);
+// #define EDU_VENDOR_ID   0xABCD
+// #define EDU_DEVICE_ID   0x1234
+#define EDU_VENDOR_ID   0x1234
+#define EDU_DEVICE_ID   0x11E8
 
 EFI_STATUS
 EFIAPI
@@ -19,9 +20,47 @@ MyEduDriverSupported(
   IN EFI_DEVICE_PATH_PROTOCOL*      RemainingDevicePath OPTIONAL
   )
 {
-  DEBUG ((DEBUG_ERROR, "[MyEduDriver] Unsupported\n"));
+  EFI_STATUS Status;
+  EFI_PCI_IO_PROTOCOL* PciIo;
+  UINT16 IDs[2];
 
-  return EFI_UNSUPPORTED;
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] get pciio from openprotocol\n"));
+
+  Status = gBS->OpenProtocol(
+    ControllerHandle, &gEfiPciIoProtocolGuid, (VOID**)&PciIo,
+    This->DriverBindingHandle, ControllerHandle, EFI_OPEN_PROTOCOL_BY_DRIVER
+  );
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "[MyEduDriver] Supported Open Protocol Failed %r\n", Status));
+    return Status;
+  }
+
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] get the vendor and device id\n"));
+  Status = PciIo->Pci.Read(
+    PciIo, EfiPciIoWidthUint16, PCI_VENDOR_ID_OFFSET, 2, IDs
+  );
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "[MyEduDriver] PciIO pci read has some error %r\n", Status));
+    return Status;
+  }
+
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] Close protocol after getting the pci config info\n"));
+  Status = gBS->CloseProtocol(
+    ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle
+  );
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "[MyEduDriver] Unable, to, close, the, protocol"));
+    return Status;
+  }
+
+  if (IDs[0] != EDU_VENDOR_ID && IDs[1] != EDU_DEVICE_ID) {
+    DEBUG ((DEBUG_ERROR, "[MyEduDriver] The device id is 0x%4X and vendor id is 0x%4X\n", IDs[0], IDs[1]));
+    return EFI_UNSUPPORTED;
+  }
+
+  DEBUG ((DEBUG_ERROR, "[MyEduDriver] Supported Check\n"));
+
+  return EFI_SUCCESS;
 }
 
 EFI_STATUS
