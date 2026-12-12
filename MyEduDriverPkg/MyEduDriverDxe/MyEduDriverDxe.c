@@ -41,6 +41,7 @@ MyEduDriverSupported(
   );
   if (EFI_ERROR(Status)) {
     DEBUG ((DEBUG_ERROR, "[MyEduDriver] PciIO pci read has some error %r\n", Status));
+    gBS->CloseProtocol (ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle);
     return Status;
   }
 
@@ -50,15 +51,15 @@ MyEduDriverSupported(
   );
   if (EFI_ERROR(Status)) {
     DEBUG ((DEBUG_ERROR, "[MyEduDriver] Unable, to, close, the, protocol"));
-    return Status;
+    return EFI_UNSUPPORTED;
   }
 
-  if (IDs[0] != EDU_VENDOR_ID && IDs[1] != EDU_DEVICE_ID) {
+  if (IDs[0] != EDU_VENDOR_ID || IDs[1] != EDU_DEVICE_ID) {
     DEBUG ((DEBUG_ERROR, "[MyEduDriver] The device id is 0x%4X and vendor id is 0x%4X\n", IDs[0], IDs[1]));
     return EFI_UNSUPPORTED;
   }
 
-  DEBUG ((DEBUG_ERROR, "[MyEduDriver] Supported Check\n"));
+  DEBUG ((DEBUG_ERROR, "[MyEduDriver] Supported Check vendor id: 0x%2X and device id: 0x%2X\n", IDs[0], IDs[1]));
 
   return EFI_SUCCESS;
 }
@@ -87,7 +88,7 @@ MyEduDriverStop(
 {
   DEBUG ((DEBUG_INFO, "[MyEduDriver] Stop\n"));
 
-  return EFI_UNSUPPORTED;
+  return EFI_SUCCESS;
 }
 
 EFI_DRIVER_BINDING_PROTOCOL gEduDriverBinding = {
