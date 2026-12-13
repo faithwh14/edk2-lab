@@ -31,7 +31,7 @@ MyEduDriverSupported(
     This->DriverBindingHandle, ControllerHandle, EFI_OPEN_PROTOCOL_BY_DRIVER
   );
   if (EFI_ERROR(Status)) {
-    DEBUG ((DEBUG_ERROR, "[MyEduDriver] Supported Open Protocol Failed %r\n", Status));
+    // DEBUG ((DEBUG_ERROR, "[MyEduDriver] Supported Open Protocol Failed %r\n", Status));
     return Status;
   }
 
@@ -40,7 +40,7 @@ MyEduDriverSupported(
     PciIo, EfiPciIoWidthUint16, PCI_VENDOR_ID_OFFSET, 2, IDs
   );
   if (EFI_ERROR(Status)) {
-    DEBUG ((DEBUG_ERROR, "[MyEduDriver] PciIO pci read has some error %r\n", Status));
+    // DEBUG ((DEBUG_ERROR, "[MyEduDriver] PciIO pci read has some error %r\n", Status));
     gBS->CloseProtocol (ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle);
     return Status;
   }
@@ -50,12 +50,12 @@ MyEduDriverSupported(
     ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle
   );
   if (EFI_ERROR(Status)) {
-    DEBUG ((DEBUG_ERROR, "[MyEduDriver] Unable, to, close, the, protocol"));
+    // DEBUG ((DEBUG_ERROR, "[MyEduDriver] Unable, to, close, the, protocol"));
     return EFI_UNSUPPORTED;
   }
 
   if (IDs[0] != EDU_VENDOR_ID || IDs[1] != EDU_DEVICE_ID) {
-    DEBUG ((DEBUG_ERROR, "[MyEduDriver] The device id is 0x%4X and vendor id is 0x%4X\n", IDs[0], IDs[1]));
+    DEBUG ((DEBUG_VERBOSE, "[MyEduDriver] The unsupported device id is 0x%4X and vendor id is 0x%4X\n", IDs[0], IDs[1]));
     return EFI_UNSUPPORTED;
   }
 
@@ -74,7 +74,28 @@ MyEduDriverStart(
 {
   DEBUG ((DEBUG_INFO, "[MyEduDriver] Start\n"));
 
-  return EFI_UNSUPPORTED;
+  EFI_STATUS Status;
+  EFI_PCI_IO_PROTOCOL* PciIo;
+  UINTN Socket, Bus, Device, Function;
+
+  Status = gBS->OpenProtocol(
+    ControllerHandle, &gEfiPciIoProtocolGuid, (VOID**)&PciIo,
+    This->DriverBindingHandle, ControllerHandle,
+    EFI_OPEN_PROTOCOL_BY_DRIVER
+  );
+  if (EFI_ERROR(Status)) {
+    return Status;
+  }
+
+  Status = PciIo->GetLocation(PciIo, &Socket, &Bus, &Device, &Function);
+  if (EFI_ERROR(Status)) {
+    gBS->CloseProtocol(ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle);
+    return Status;
+  }
+
+  DEBUG ((DEBUG_ERROR, "[MyEduDriver] GetLocation Socket: 0x%X, Bus: 0x%X, Device: 0x%X, Function: 0x%X\n),\n", Socket, Bus, Device, Function));
+
+  return EFI_SUCCESS;
 }
 
 EFI_STATUS
@@ -88,7 +109,7 @@ MyEduDriverStop(
 {
   DEBUG ((DEBUG_INFO, "[MyEduDriver] Stop\n"));
 
-  return EFI_SUCCESS;
+  return  gBS->CloseProtocol(ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle);
 }
 
 EFI_DRIVER_BINDING_PROTOCOL gEduDriverBinding = {
