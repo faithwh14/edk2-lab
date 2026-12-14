@@ -18,6 +18,7 @@
   DebugLib
   UefiBootServicesTableLib
   UefiLib
+  MemoryAllocationLib
 
 [Protocols]
   gEfiDriverBindingProtocolGuid

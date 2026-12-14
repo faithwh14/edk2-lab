@@ -2,6 +2,7 @@
 #include <Library/DebugLib.h>
 #include <Library/UefiLib.h>
 #include <Library/UefiBootServicesTableLib.h>
+#include <Library/MemoryAllocationLib.h>
 #include <Protocol/PciIo.h>
 #include <Protocol/DriverBinding.h>
 #include <IndustryStandard/Pci.h>
@@ -74,9 +75,12 @@ MyEduDriverStart(
 {
   DEBUG ((DEBUG_INFO, "[MyEduDriver] Start\n"));
 
-  EFI_STATUS Status;
-  EFI_PCI_IO_PROTOCOL* PciIo;
-  UINTN Socket, Bus, Device, Function;
+  EFI_STATUS                          Status;
+  EFI_PCI_IO_PROTOCOL*                PciIo;
+  UINTN                               Segment, Bus, Device, Function;
+  UINT32                              Bar0Reg;
+  UINT16                              CommandReg;
+  EFI_ACPI_ADDRESS_SPACE_DESCRIPTOR*  Desc;
 
   Status = gBS->OpenProtocol(
     ControllerHandle, &gEfiPciIoProtocolGuid, (VOID**)&PciIo,
@@ -87,13 +91,53 @@ MyEduDriverStart(
     return Status;
   }
 
-  Status = PciIo->GetLocation(PciIo, &Socket, &Bus, &Device, &Function);
+  Status = PciIo->GetLocation(PciIo, &Segment, &Bus, &Device, &Function);
   if (EFI_ERROR(Status)) {
     gBS->CloseProtocol(ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle);
     return Status;
   }
 
-  DEBUG ((DEBUG_ERROR, "[MyEduDriver] GetLocation Socket: 0x%X, Bus: 0x%X, Device: 0x%X, Function: 0x%X\n),\n", Socket, Bus, Device, Function));
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] GetLocation Segment: 0x%X, Bus: 0x%X, Device: 0x%X, Function: 0x%X\n", Segment, Bus, Device, Function));
+
+  Status = PciIo->Pci.Read(PciIo, EfiPciIoWidthUint16, PCI_COMMAND_OFFSET, 1, &CommandReg);
+  if (EFI_ERROR(Status)) {
+    gBS->CloseProtocol(ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle);
+    return Status;
+  }
+
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] [BEFORE] Command Reg value is 0x%4X\n", CommandReg));
+
+  Status = PciIo->Attributes(PciIo, EfiPciIoAttributeOperationEnable, EFI_PCI_DEVICE_ENABLE, NULL);
+  if (EFI_ERROR(Status)) {
+    gBS->CloseProtocol(ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle);
+    return Status;
+  }
+
+  Status = PciIo->Pci.Read(PciIo, EfiPciIoWidthUint16, PCI_COMMAND_OFFSET, 1, &CommandReg);
+  if (EFI_ERROR(Status)) {
+    gBS->CloseProtocol(ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle);
+    return Status;
+  }
+
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] [AFTER] Command Reg value is 0x%4X\n", CommandReg));
+
+  Status = PciIo->Pci.Read(PciIo, EfiPciIoWidthUint32, PCI_BASE_ADDRESSREG_OFFSET, 1, &Bar0Reg);
+  if (EFI_ERROR(Status)) {
+    gBS->CloseProtocol(ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle);
+    return Status;
+  }
+
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] PCI Base address register: 0x%8X\n", Bar0Reg));
+
+  Status = PciIo->GetBarAttributes(PciIo, 0, NULL, (VOID**)&Desc);
+  if (EFI_ERROR(Status)) {
+    gBS->CloseProtocol(ControllerHandle, &gEfiPciIoProtocolGuid, This->DriverBindingHandle, ControllerHandle);
+    return Status;
+  }
+
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] BAR0 ResType=%d Gran=%d Min=0x%lx Len=0x%lx\n", 
+    Desc->ResType, Desc->AddrSpaceGranularity, Desc->AddrRangeMin, Desc->AddrLen));
+  FreePool(Desc);
 
   return EFI_SUCCESS;
 }
