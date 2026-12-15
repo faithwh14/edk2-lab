@@ -23,6 +23,7 @@
 [Protocols]
   gEfiDriverBindingProtocolGuid
   gEfiPciIoProtocolGuid
+  gEfiCallerIdGuid
 
 # [Depex]
 #   TRUE
