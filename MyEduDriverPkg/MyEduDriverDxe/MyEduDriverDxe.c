@@ -18,6 +18,24 @@
 #define EDU_REG_ID                0x00
 #define EDU_REG_LIVENESS          0x04
 
+// Normal config space capability list: 0x40 - 0xFF (used by the EXAMPLE)
+#define LEGACY_CAP_POINTER_REG    0x34
+#define LEGACY_CAP_MIN_OFFSET     0x40
+#define LEGACY_CAP_MAX_VISITS     48      // (0x100 - 0x40) / 4
+#define LEGACY_CAP_ID_MSI         0x05
+
+// PCIe extended config space: 0x100 - 0xFFF (used by YOUR function)
+#define EXT_CAP_START_OFFSET      0x100
+#define EXT_CAP_MAX_VISITS        960     // (0x1000 - 0x100) / 4
+#define EXT_CAP_ID_AER            0x0001
+
+// AER registers, relative to AerOffset
+#define AER_UNCORRECTABLE_STATUS    0x04
+#define AER_UNCORRECTABLE_MASK      0x08
+#define AER_UNCORRECTABLE_SEVERITY  0x0C
+#define AER_CORRECTABLE_STATUS      0x10
+#define AER_CORRECTABLE_MASK        0x14
+
 #define MY_EDU_PRIVATE_SIGNATURE  SIGNATURE_32 ('M','E','D','U')
 
 // Start() saves here what Stop() needs later
@@ -26,6 +44,184 @@ typedef struct _MY_EDU_PRIVATE_DATA {
   EFI_PCI_IO_PROTOCOL*   PciIo;
   UINT64                 OriginalAttributes;
 } MY_EDU_PRIVATE_DATA;
+
+// ============================================================
+// EXAMPLE (complete): walk the NORMAL capability list.
+// Read this first. Your function below has the same shape.
+// ============================================================
+EFI_STATUS
+FindLegacyCapability(
+  IN  EFI_PCI_IO_PROTOCOL*  PciIo,
+  IN  UINT8                 TargetCapId,
+  OUT UINT8*                FoundOffset
+  )
+{
+  EFI_STATUS  Status;
+  UINT16      CapHeader;      // the 16-bit header just read
+  UINT8       CapOffset;      // where we are now
+  UINT8       NextCapOffset;  // where to go next
+  UINT8       CapId;
+  UINTN       VisitCount;     // how many headers we have visited
+
+  // (1) start offset: register 0x34 tells us where the list begins
+  Status = PciIo->Pci.Read(PciIo, EfiPciIoWidthUint8, LEGACY_CAP_POINTER_REG, 1, &CapOffset);
+  if (EFI_ERROR(Status)) {
+    return Status;
+  }
+
+  // (2) loop with a limit, so a broken list cannot loop forever
+  for (VisitCount = 0; VisitCount < LEGACY_CAP_MAX_VISITS; VisitCount++) {
+    // (3) end of list?
+    if (CapOffset < LEGACY_CAP_MIN_OFFSET) {
+      break;
+    }
+
+    // (4) read one header
+    Status = PciIo->Pci.Read(PciIo, EfiPciIoWidthUint16, CapOffset, 1, &CapHeader);
+    if (EFI_ERROR(Status)) {
+      return Status;
+    }
+
+    // (5) split the header
+    CapId         = (UINT8)(CapHeader & 0xFF);         // bits 7:0
+    NextCapOffset = (UINT8)((CapHeader >> 8) & 0xFC);  // bits 15:8, 4-byte aligned
+
+    // (6) match? give the offset to the caller
+    if (CapId == TargetCapId) {
+      *FoundOffset = CapOffset;
+      return EFI_SUCCESS;
+    }
+
+    // (7) no match, move on
+    CapOffset = NextCapOffset;
+  }
+
+  return EFI_NOT_FOUND;
+}
+
+// ============================================================
+// PRACTICE A: walk the EXTENDED capability list (TODO 1-7).
+// Found     -> EFI_SUCCESS, and *FoundOffset is its config offset
+// Not found -> EFI_NOT_FOUND
+// ============================================================
+EFI_STATUS
+FindExtendedCapability(
+  IN  EFI_PCI_IO_PROTOCOL*  OtherPciIo,
+  IN  UINT16                TargetCapId,
+  OUT UINT32*               FoundOffset
+  )
+{
+  EFI_STATUS  Status;
+  UINT32      ExtCapHeader;      // the 32-bit header just read
+  UINT32      ExtCapOffset;      // where we are now
+  UINT32      NextExtCapOffset;  // where to go next
+  UINT16      ExtCapId;
+  UINTN       VisitCount;        // how many headers we have visited
+
+  // TODO 1 [assign a variable, 1 line]
+  //   No register to read here: the list always starts at EXT_CAP_START_OFFSET.
+  //   Shape: ExtCapOffset = ____;
+  ExtCapOffset = EXT_CAP_START_OFFSET;
+
+  // TODO 2 [for loop] same as example (2), limit is EXT_CAP_MAX_VISITS.
+  //   TODO 3-7 go INSIDE the loop's { }.
+
+  for (VisitCount = 0; VisitCount < EXT_CAP_MAX_VISITS; VisitCount++) {
+    // TODO 3 [if + break] same as example (3).
+    //   Stop when ExtCapOffset is below EXT_CAP_START_OFFSET.
+    if (ExtCapOffset < EXT_CAP_START_OFFSET) {
+      break;
+    }
+    // TODO 4 [function call + error check] same as example (4).
+    //   Shape: Status = OtherPciIo->Pci.Read(OtherPciIo, EfiPciIoWidth____, ____, 1, &____);
+    //   Then   [if + break]: ExtCapHeader is 0 or 0xFFFFFFFF -> nothing here.
+    Status = OtherPciIo->Pci.Read(OtherPciIo, EfiPciIoWidthUint32, ExtCapOffset, 1, &ExtCapHeader);
+    // TODO 5 [assign 2 variables] same as example (5), other bits:
+    //   ExtCapId         = bits 15:0   -> cast (UINT16), mask 0xFFFF
+    //   NextExtCapOffset = bits 31:20  -> shift right by ____, mask 0xFFC
+    ExtCapId = (UINT16)(ExtCapHeader & 0xFFFF);
+    NextExtCapOffset = (ExtCapHeader >> 20) & (0xFFC);
+
+    // TODO 6 [if + return] same as example (6).
+    if (ExtCapId == TargetCapId) {
+      *FoundOffset = ExtCapOffset;
+      return Status;
+    }
+
+    // TODO 7 [assign a variable, 1 line] same as example (7).
+    ExtCapOffset = NextExtCapOffset;
+  }
+
+  return EFI_NOT_FOUND;
+}
+
+// ============================================================
+// PRACTICE B: read and print the AER registers (TODO 8-9).
+// VOID = this function returns nothing, so use "return;" alone.
+// ============================================================
+VOID
+DumpAer(
+  IN EFI_PCI_IO_PROTOCOL*  OtherPciIo,
+  IN UINT32                AerOffset
+  )
+{
+  EFI_STATUS  Status;
+  UINT32      UncorrectableStatus;
+  UINT32      UncorrectableMask;
+  UINT32      UncorrectableSeverity;
+  UINT32      CorrectableStatus;
+  UINT32      CorrectableMask;
+
+  // First register, done for you:
+  Status = OtherPciIo->Pci.Read(
+    OtherPciIo, EfiPciIoWidthUint32, AerOffset + AER_UNCORRECTABLE_STATUS, 1, &UncorrectableStatus
+  );
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "[MyEduDriver] AER read failed %r\n", Status));
+    return;
+  }
+
+  // TODO 8 [4 function calls + error checks]
+  //   Same call for the other 4 registers. Change only two things each time:
+  //   the AER_xxx offset and the variable after &.
+  Status = OtherPciIo->Pci.Read(
+    OtherPciIo, EfiPciIoWidthUint32, AerOffset + AER_UNCORRECTABLE_MASK, 1, &UncorrectableMask
+  );
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "[MyEduDriver] AER read failed %r\n", Status));
+    return;
+  }
+
+    Status = OtherPciIo->Pci.Read(
+    OtherPciIo, EfiPciIoWidthUint32, AerOffset + AER_UNCORRECTABLE_SEVERITY, 1, &UncorrectableSeverity
+  );
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "[MyEduDriver] AER read failed %r\n", Status));
+    return;
+  }
+
+  Status = OtherPciIo->Pci.Read(
+    OtherPciIo, EfiPciIoWidthUint32, AerOffset + AER_CORRECTABLE_STATUS, 1, &CorrectableStatus
+  );
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "[MyEduDriver] AER read failed %r\n", Status));
+    return;
+  }
+
+  Status = OtherPciIo->Pci.Read(
+    OtherPciIo, EfiPciIoWidthUint32, AerOffset + AER_CORRECTABLE_STATUS, 1, &CorrectableStatus
+  );
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "[MyEduDriver] AER read failed %r\n", Status));
+    return;
+  }
+  // TODO 9 [DEBUG print] print all 5 values with 0x%08X.
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] Uncorrectable status value are 0x%08X\n", UncorrectableStatus));
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] Uncorrectable mask value are 0x%08X\n", UncorrectableMask));
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] Uncorrectable severity value are 0x%08X\n", UncorrectableSeverity));
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] correctable status value are 0x%08X\n", CorrectableStatus));
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] correctable mask value are 0x%08X\n", CorrectableMask));
+}
 
 
 EFI_STATUS
@@ -71,11 +267,11 @@ MyEduDriverSupported(
   }
 
   if (IDs[0] != EDU_VENDOR_ID || IDs[1] != EDU_DEVICE_ID) {
-    // DEBUG ((DEBUG_VERBOSE, "[MyEduDriver] The unsupported vendor id is 0x%4X and device id is 0x%4X\n", IDs[0], IDs[1]));
+    // DEBUG ((DEBUG_VERBOSE, "[MyEduDriver] The unsupported vendor id is 0x%04X and device id is 0x%04X\n", IDs[0], IDs[1]));
     return EFI_UNSUPPORTED;
   }
 
-  // DEBUG ((DEBUG_INFO, "[MyEduDriver] Supported Check vendor id: 0x%4X and device id: 0x%4X\n", IDs[0], IDs[1]));
+  // DEBUG ((DEBUG_INFO, "[MyEduDriver] Supported Check vendor id: 0x%04X and device id: 0x%04X\n", IDs[0], IDs[1]));
 
   return EFI_SUCCESS;
 }
@@ -103,8 +299,15 @@ MyEduDriverStart(
 
   BOOLEAN                             AttributesSaved = FALSE;
   MY_EDU_PRIVATE_DATA*                Data = NULL;
-  // TODO 1: declare 2 variables here: a UINTN called HandleCount,
-  //         and an EFI_HANDLE pointer called HandleBuffer.
+
+  EFI_HANDLE*                         HandleBuffer = NULL;  // array of PciIo handles
+  UINTN                               HandleCount = 0;      // how many are in the array
+  UINTN                               HandleIndex;
+  EFI_PCI_IO_PROTOCOL*                OtherPciIo;           // device being scanned, PciIo stays edu's
+  EFI_STATUS                          ScanStatus;           // scan result, kept apart from Status
+  UINT32                              AerOffset;
+  UINT8                               MsiOffset;            // filled by the EXAMPLE
+
 
   Status = gBS->OpenProtocol(
     ControllerHandle, &gEfiPciIoProtocolGuid, (VOID**)&PciIo,
@@ -127,7 +330,7 @@ MyEduDriverStart(
     goto Exit;
   }
 
-  DEBUG ((DEBUG_INFO, "[MyEduDriver] [BEFORE] Command Reg value is 0x%4X\n", CommandReg));
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] [BEFORE] Command Reg value is 0x%04X\n", CommandReg));
 
   Status = PciIo->Attributes(PciIo, EfiPciIoAttributeOperationGet, 0, &OriginalAttributes);
   if (EFI_ERROR(Status)) {
@@ -145,14 +348,14 @@ MyEduDriverStart(
     goto Exit;
   }
 
-  DEBUG ((DEBUG_INFO, "[MyEduDriver] [AFTER] Command Reg value is 0x%4X\n", CommandReg));
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] [AFTER] Command Reg value is 0x%04X\n", CommandReg));
 
   Status = PciIo->Pci.Read(PciIo, EfiPciIoWidthUint32, PCI_BASE_ADDRESSREG_OFFSET, 1, &Bar0Reg);
   if (EFI_ERROR(Status)) {
     goto Exit;
   }
 
-  DEBUG ((DEBUG_INFO, "[MyEduDriver] PCI Base address register: 0x%8X\n", Bar0Reg));
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] PCI Base address register: 0x%08X\n", Bar0Reg));
 
   Status = PciIo->GetBarAttributes(PciIo, 0, NULL, (VOID**)&Desc);
   if (EFI_ERROR(Status)) {
@@ -189,17 +392,57 @@ MyEduDriverStart(
     goto Exit;
   }
 
-  EFI_HANDLE* PciIoHandle;
-  UINTN       NoHandle = 0;
-
-  Status = gBS->LocateHandleBuffer(
-    ByProtocol, &gEfiPciIoProtocolGuid, NULL, &NoHandle, &PciIoHandle
-  );
-  if (!EFI_ERROR(Status)) {
-    DEBUG ((DEBUG_INFO, "[MyEduDriver] PciIo handle count: %lu\n", (UINT64)NoHandle));
-    FreePool(PciIoHandle);
+  // ---- EXAMPLE in use: find edu's MSI capability ----
+  ScanStatus = FindLegacyCapability(PciIo, LEGACY_CAP_ID_MSI, &MsiOffset);
+  if (!EFI_ERROR(ScanStatus)) {
+    DEBUG ((DEBUG_INFO, "[MyEduDriver] edu MSI capability at 0x%02X\n", MsiOffset));
+  } else {
+    DEBUG ((DEBUG_INFO, "[MyEduDriver] edu MSI capability: %r\n", ScanStatus));
   }
 
+  // ---- PRACTICE C: AER scan over every PciIo device (TODO 10-13) ----
+  ScanStatus = gBS->LocateHandleBuffer(
+    ByProtocol, &gEfiPciIoProtocolGuid, NULL, &HandleCount, &HandleBuffer
+  );
+  if (!EFI_ERROR(ScanStatus)) {
+    DEBUG ((DEBUG_INFO, "[MyEduDriver] PciIo handle count: %lu\n", (UINT64)HandleCount));
+
+    for (HandleIndex = 0; HandleIndex < HandleCount; HandleIndex++) {
+      // TODO 10 [function call + if + continue]
+      //   We only look, we do not own the device, so use HandleProtocol.
+      //   Shape: ScanStatus = gBS->HandleProtocol(
+      //            HandleBuffer[____], &gEfiPciIoProtocolGuid, (VOID**)&____);
+      //   If it fails: continue;   (skip to the next handle)
+      ScanStatus = gBS->HandleProtocol(
+        HandleBuffer[HandleIndex], &gEfiPciIoProtocolGuid, (VOID**)&OtherPciIo
+      );
+      if (EFI_ERROR(ScanStatus)) {
+        continue;
+      }
+
+      // TODO 11 [function call + if + DEBUG print]
+      //   Same as your GetLocation call at the top of Start(),
+      //   but with OtherPciIo and ScanStatus. If it fails: continue;
+      ScanStatus = OtherPciIo->GetLocation(OtherPciIo, &Segment, &Bus, &Device, &Function);
+      if (EFI_ERROR(ScanStatus)) {
+        continue;
+      }
+
+      // TODO 12 [function call + if / else]
+      //   Same as "EXAMPLE in use" above, but call FindExtendedCapability
+      //   with OtherPciIo, EXT_CAP_ID_AER and &AerOffset.
+      //   Found     -> print AerOffset, then DumpAer(____, ____);
+      //   Not found -> print "no AER"
+      ScanStatus = FindExtendedCapability(OtherPciIo, EXT_CAP_ID_AER, &AerOffset);
+      if (!EFI_ERROR(ScanStatus)) {
+        DumpAer(OtherPciIo, AerOffset);
+      }
+    }
+
+    // TODO 13 [function call, 1 line] free HandleBuffer.
+    //   Same as how you freed Desc.
+    FreePool(HandleBuffer);
+  }
 
   Data = AllocateZeroPool(sizeof(MY_EDU_PRIVATE_DATA));
   if (Data == NULL) {
