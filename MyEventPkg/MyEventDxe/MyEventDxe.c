@@ -23,6 +23,10 @@ OnCustomEvent(
     Ctx->TickCount++;
 
     DEBUG ((DEBUG_INFO, "[MyEventDxe] Check the TickCount Value of the Event Context: 0x%08X\n", Ctx->TickCount));
+
+    if (Ctx->TickCount > 10) {
+        gBS->SetTimer(Event, TimerCancel, 0);
+    }
 }
 
 EFI_STATUS
@@ -38,7 +42,8 @@ MyEventDxeEntryPoint(
     DEBUG ((DEBUG_INFO, "[MyEventDxe]: This is MyEventDxe Module\n"));
 
     Status = gBS->CreateEvent(
-        EVT_NOTIFY_SIGNAL, TPL_CALLBACK, OnCustomEvent, &mMyEventCtx, &CustomEvent
+        // EVT_NOTIFY_SIGNAL, TPL_CALLBACK, OnCustomEvent, &mMyEventCtx, &CustomEvent
+        EVT_TIMER | EVT_NOTIFY_SIGNAL, TPL_CALLBACK, OnCustomEvent, &mMyEventCtx, &CustomEvent
     );
     if (EFI_ERROR(Status)) {
         DEBUG( (DEBUG_ERROR, "[MyEventDxe] Failed to create Event\n"));
@@ -46,7 +51,8 @@ MyEventDxeEntryPoint(
 
     for (UINTN it = 0; it < 30; it++) {
         DEBUG( (DEBUG_INFO, ">>>>>>>>>> [MyEventDxe] SIGNAL EVENT >>>>>>>>>>>>>\n"));
-        gBS->SignalEvent(CustomEvent);
+        // gBS->SignalEvent(CustomEvent);
+        gBS->SetTimer(CustomEvent, TimerPeriodic, 10000000);
         DEBUG( (DEBUG_INFO, ">>>>>>>>>> [MyEventDxe] SIGNAL EVENT >>>>>>>>>>>>>\n"));
     }
 
