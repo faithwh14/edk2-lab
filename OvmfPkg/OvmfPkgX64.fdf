@@ -397,6 +397,7 @@ INF MdeModulePkg/Universal/SmbiosMeasurementDxe/SmbiosMeasurementDxe.inf
 
 INF MyDumpPkg/MyDumpDxe/MyDumpDxe.inf
 INF MyEduDriverPkg/MyEduDriverDxe/MyEduDriverDxe.inf
+INF MyEventPkg/MyEventDxe/MyEventDxe.inf
 ################################################################################
 
 [FV.FVMAIN_COMPACT]

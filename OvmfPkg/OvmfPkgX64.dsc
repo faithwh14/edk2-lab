@@ -1203,5 +1203,5 @@
 
 MyDumpPkg/MyDumpDxe/MyDumpDxe.inf
 MyEduDriverPkg/MyEduDriverDxe/MyEduDriverDxe.inf
-
+MyEventPkg/MyEventDxe/MyEventDxe.inf
 
