@@ -8,7 +8,7 @@ typedef struct _MY_EVENT_CONTEXT {
     EFI_EVENT   Event;
 } MY_EVENT_CONTEXT;
 
-STATIC MY_EVENT_CONTEXT mMyEventCtx;
+STATIC MY_EVENT_CONTEXT mMyEventCtx = {0, NULL};
 
 VOID
 EFIAPI
@@ -17,7 +17,12 @@ OnCustomEvent(
     IN VOID         *Context
     )
 {
-       DEBUG ((DEBUG_INFO, "[MyEventDxe] Test OnCustomEvent Called\n"));
+    MY_EVENT_CONTEXT* Ctx = (MY_EVENT_CONTEXT*)Context;
+
+    DEBUG ((DEBUG_INFO, "[MyEventDxe] Test OnCustomEvent Called\n"));
+    Ctx->TickCount++;
+
+    DEBUG ((DEBUG_INFO, "[MyEventDxe] Check the TickCount Value of the Event Context: 0x%08X\n", Ctx->TickCount));
 }
 
 EFI_STATUS
@@ -39,9 +44,11 @@ MyEventDxeEntryPoint(
         DEBUG( (DEBUG_ERROR, "[MyEventDxe] Failed to create Event\n"));
     }
 
-    DEBUG( (DEBUG_INFO, ">>>>>>>>>> [MyEventDxe] SIGNAL EVENT >>>>>>>>>>>>>\n"));
-    gBS->SignalEvent(CustomEvent);
-    DEBUG( (DEBUG_INFO, ">>>>>>>>>> [MyEventDxe] SIGNAL EVENT >>>>>>>>>>>>>\n"));
+    for (UINTN it = 0; it < 30; it++) {
+        DEBUG( (DEBUG_INFO, ">>>>>>>>>> [MyEventDxe] SIGNAL EVENT >>>>>>>>>>>>>\n"));
+        gBS->SignalEvent(CustomEvent);
+        DEBUG( (DEBUG_INFO, ">>>>>>>>>> [MyEventDxe] SIGNAL EVENT >>>>>>>>>>>>>\n"));
+    }
 
     return EFI_SUCCESS;
 }
