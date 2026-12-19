@@ -395,9 +395,10 @@ INF OvmfPkg/Tcg/TdTcg2Dxe/TdTcg2Dxe.inf
 INF MdeModulePkg/Universal/SmbiosMeasurementDxe/SmbiosMeasurementDxe.inf
 !endif
 
-INF MyDumpPkg/MyDumpDxe/MyDumpDxe.inf
-INF MyEduDriverPkg/MyEduDriverDxe/MyEduDriverDxe.inf
-INF MyEventPkg/MyEventDxe/MyEventDxe.inf
+# INF MyDumpPkg/MyDumpDxe/MyDumpDxe.inf
+# INF MyEduDriverPkg/MyEduDriverDxe/MyEduDriverDxe.inf
+# INF MyEventPkg/MyEventDxe/MyEventDxe.inf
+INF MyPciScanPkg/MyPciScanDxe/MyPciScanDxe.inf
 ################################################################################
 
 [FV.FVMAIN_COMPACT]

@@ -1,0 +1,184 @@
+PCI_IO.PollMem  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->PollMem (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_PCI_IO_PROTOCOL_WIDTH                  Width,
+  IN      UINT8                                      BarIndex,
+  IN      UINT64                                     Offset,
+  IN      UINT64                                     Mask,
+  IN      UINT64                                     Value,
+  IN      UINT64                                     Delay,
+  OUT     UINT64                                     *Result
+  );
+
+PCI_IO.PollIo  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->PollIo (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_PCI_IO_PROTOCOL_WIDTH                  Width,
+  IN      UINT8                                      BarIndex,
+  IN      UINT64                                     Offset,
+  IN      UINT64                                     Mask,
+  IN      UINT64                                     Value,
+  IN      UINT64                                     Delay,
+  OUT     UINT64                                     *Result
+  );
+
+PCI_IO.Mem.Read  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->Mem.Read (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_PCI_IO_PROTOCOL_WIDTH                  Width,
+  IN      UINT8                                      BarIndex,
+  IN      UINT64                                     Offset,
+  IN      UINTN                                      Count,
+  IN OUT  VOID                                       *Buffer
+  );
+
+PCI_IO.Mem.Write  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->Mem.Write (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_PCI_IO_PROTOCOL_WIDTH                  Width,
+  IN      UINT8                                      BarIndex,
+  IN      UINT64                                     Offset,
+  IN      UINTN                                      Count,
+  IN OUT  VOID                                       *Buffer
+  );
+
+PCI_IO.Io.Read  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->Io.Read (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_PCI_IO_PROTOCOL_WIDTH                  Width,
+  IN      UINT8                                      BarIndex,
+  IN      UINT64                                     Offset,
+  IN      UINTN                                      Count,
+  IN OUT  VOID                                       *Buffer
+  );
+
+PCI_IO.Io.Write  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->Io.Write (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_PCI_IO_PROTOCOL_WIDTH                  Width,
+  IN      UINT8                                      BarIndex,
+  IN      UINT64                                     Offset,
+  IN      UINTN                                      Count,
+  IN OUT  VOID                                       *Buffer
+  );
+
+PCI_IO.Pci.Read  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->Pci.Read (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_PCI_IO_PROTOCOL_WIDTH                  Width,
+  IN      UINT32                                     Offset,
+  IN      UINTN                                      Count,
+  IN OUT  VOID                                       *Buffer
+  );
+
+PCI_IO.Pci.Write  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->Pci.Write (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_PCI_IO_PROTOCOL_WIDTH                  Width,
+  IN      UINT32                                     Offset,
+  IN      UINTN                                      Count,
+  IN OUT  VOID                                       *Buffer
+  );
+
+PCI_IO.CopyMem  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->CopyMem (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_PCI_IO_PROTOCOL_WIDTH                  Width,
+  IN      UINT8                                      DestBarIndex,
+  IN      UINT64                                     DestOffset,
+  IN      UINT8                                      SrcBarIndex,
+  IN      UINT64                                     SrcOffset,
+  IN      UINTN                                      Count
+  );
+
+PCI_IO.Map  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->Map (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_PCI_IO_PROTOCOL_OPERATION              Operation,
+  IN      VOID                                       *HostAddress,
+  IN OUT  UINTN                                      *NumberOfBytes,
+  OUT     EFI_PHYSICAL_ADDRESS                       *DeviceAddress,
+  OUT     VOID                                       **Mapping
+  );
+
+PCI_IO.Unmap  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->Unmap (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      VOID                                       *Mapping
+  );
+
+PCI_IO.AllocateBuffer  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->AllocateBuffer (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_ALLOCATE_TYPE                          Type,
+  IN      EFI_MEMORY_TYPE                            MemoryType,
+  IN      UINTN                                      Pages,
+  OUT     VOID                                       **HostAddress,
+  IN      UINT64                                     Attributes
+  );
+
+PCI_IO.FreeBuffer  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->FreeBuffer (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      UINTN                                      Pages,
+  IN      VOID                                       *HostAddress
+  );
+
+PCI_IO.Flush  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->Flush (
+  IN      EFI_PCI_IO_PROTOCOL                        *This
+  );
+
+PCI_IO.GetLocation  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->GetLocation (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  OUT     UINTN                                      *SegmentNumber,
+  OUT     UINTN                                      *BusNumber,
+  OUT     UINTN                                      *DeviceNumber,
+  OUT     UINTN                                      *FunctionNumber
+  );
+
+PCI_IO.Attributes  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->Attributes (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      EFI_PCI_IO_PROTOCOL_ATTRIBUTE_OPERATION    Operation,
+  IN      UINT64                                     Attributes,
+  OUT     UINT64                                     *Result OPTIONAL
+  );
+
+PCI_IO.GetBarAttributes  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->GetBarAttributes (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      UINT8                                      BarIndex,
+  OUT     UINT64                                     *Supports OPTIONAL,
+  OUT     VOID                                       **Resources OPTIONAL
+  );
+
+PCI_IO.SetBarAttributes  [UEFI]  MdePkg/Include/Protocol/PciIo.h
+EFI_STATUS
+PciIo->SetBarAttributes (
+  IN      EFI_PCI_IO_PROTOCOL                        *This,
+  IN      UINT64                                     Attributes,
+  IN      UINT8                                      BarIndex,
+  IN OUT  UINT64                                     *Offset,
+  IN OUT  UINT64                                     *Length
+  );
+
+(18 match)

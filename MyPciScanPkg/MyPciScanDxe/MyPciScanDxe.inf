@@ -1,0 +1,24 @@
+[Defines]
+  INF_VERSION = 0x00010005
+  BASE_NAME = MyPciScanDxe
+  MODULE_TYPE = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT = MyPciScanDxeEntryPoint
+  FILE_GUID = bac9d61a-7c22-4b2a-87dd-2f4eee161bac
+
+[Sources]
+  MyPciScanDxe.c
+
+[LibraryClasses]
+  DebugLib
+  UefiDriverEntryPoint
+  PciSegmentLib
+  UefiBootServicesTableLib
+  BaseLib
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MyPciScanPkg/MyPciScanPkg.dec
+
+[Depex]
+  TRUE

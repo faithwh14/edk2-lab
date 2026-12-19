@@ -289,7 +289,7 @@ MyEduDriverStart(
   EFI_STATUS                          Status;
   EFI_PCI_IO_PROTOCOL*                PciIo;
   UINTN                               Segment, Bus, Device, Function;
-  UINT32                              Bar0Reg;  
+  UINT32                              Bar0Reg;
   UINT16                              CommandReg;
   EFI_ACPI_ADDRESS_SPACE_DESCRIPTOR*  Desc;
   UINT32                              EduId;
@@ -362,7 +362,7 @@ MyEduDriverStart(
     goto Exit;
   }
 
-  DEBUG ((DEBUG_INFO, "[MyEduDriver] BAR0 ResType=%d Gran=%ld Min=0x%lx Len=0x%lx\n", 
+  DEBUG ((DEBUG_INFO, "[MyEduDriver] BAR0 ResType=%d Gran=%ld Min=0x%lx Len=0x%lx\n",
     Desc->ResType, Desc->AddrSpaceGranularity, Desc->AddrRangeMin, Desc->AddrLen));
   FreePool(Desc);
 

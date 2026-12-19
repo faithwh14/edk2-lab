@@ -1201,7 +1201,7 @@
   MdeModulePkg/Universal/SmbiosMeasurementDxe/SmbiosMeasurementDxe.inf
 !endif
 
-MyDumpPkg/MyDumpDxe/MyDumpDxe.inf
-MyEduDriverPkg/MyEduDriverDxe/MyEduDriverDxe.inf
-MyEventPkg/MyEventDxe/MyEventDxe.inf
-
+# MyDumpPkg/MyDumpDxe/MyDumpDxe.inf
+# MyEduDriverPkg/MyEduDriverDxe/MyEduDriverDxe.inf
+# MyEventPkg/MyEventDxe/MyEventDxe.inf
+MyPciScanPkg/MyPciScanDxe/MyPciScanDxe.inf
