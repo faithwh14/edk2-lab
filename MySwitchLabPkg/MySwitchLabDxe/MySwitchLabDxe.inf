@@ -1,0 +1,22 @@
+[Defines]
+    INF_VERSION = 0x00010005
+    FILE_GUID = 137430fd-5078-4bb7-82a8-6d81dfc4994d
+    BASE_NAME = MySwitchLab
+    MODULE_TYPE = UEFI_DRIVER
+    VERSION_STRING = 1.0
+    ENTRY_POINT = MySwitchLabDxeEntryPoint
+
+    [Sources]
+        MySwitchLab.c
+
+    [LibraryClasses]
+        DebugLib
+        UefiDriverEntryPoint
+        UefiBootServicesTableLib
+    
+    [Packages]
+        MdePkg/MdePkg.dec
+    
+    [Depex]
+        TRUE
+    
