@@ -1,0 +1,26 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MyPciIoDxe
+  FILE_GUID                      = 5C2B7E91-3A4D-4F6E-9B18-7D0C2A6E4F35
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = TestPciIoDxeEntryPoint
+
+[Sources]
+  MyPciIoDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MyPciIoPkg/MyPciIoPkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  DebugLib
+
+[Protocols]
+  gEfiPciIoProtocolGuid
+
+[Depex]
+  TRUE

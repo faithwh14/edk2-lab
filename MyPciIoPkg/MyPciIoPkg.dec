@@ -1,0 +1,5 @@
+[Defines]
+  DEC_SPECIFICATION              = 0x00010005
+  PACKAGE_NAME                   = MyPciIoPkg
+  PACKAGE_GUID                   = 8E4A1D63-7B2F-4C9A-A5E0-3F61D8B2C7A4
+  PACKAGE_VERSION                = 1.0

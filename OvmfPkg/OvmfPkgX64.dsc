@@ -1205,3 +1205,4 @@
 # MyEduDriverPkg/MyEduDriverDxe/MyEduDriverDxe.inf
 # MyEventPkg/MyEventDxe/MyEventDxe.inf
 MyPciScanPkg/MyPciScanDxe/MyPciScanDxe.inf
+MyPciIoPkg/MyPciIoDxe/MyPciIoDxe.inf
