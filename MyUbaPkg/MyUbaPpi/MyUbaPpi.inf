@@ -19,5 +19,8 @@
     BaseMemoryLib
     MemoryAllocationLib
 
+[Ppis]
+    gEfiPeiMemoryDiscoveredPpiGuid
+
 [Depex]
     gEfiPeiMemoryDiscoveredPpiGuid
