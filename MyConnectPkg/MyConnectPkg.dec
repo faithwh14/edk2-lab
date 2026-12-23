@@ -1,0 +1,5 @@
+[Defines]
+    DEC_SPECIFICATION = 0x00010005
+    PACKAGE_NAME = MyConnectPkg
+    PACKAGE_GUID = f90bdc83-ffaa-4b90-b5f7-aa425af64ca7
+    PACKAGE_VERSION = 0.1

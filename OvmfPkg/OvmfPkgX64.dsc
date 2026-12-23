@@ -1206,3 +1206,4 @@
 # MyEventPkg/MyEventDxe/MyEventDxe.inf
 MyPciScanPkg/MyPciScanDxe/MyPciScanDxe.inf
 MyPciIoPkg/MyPciIoDxe/MyPciIoDxe.inf
+MyUbaPkg/MyUbaPpi/MyUbaPpi.inf

@@ -1,0 +1,23 @@
+[Defines]
+    INF_VERSION = 0x00010005
+    BASE_NAME = MyUbaPpi
+    MODULE_TYPE = PEIM
+    ENTRY_POINT = MyUbaPpiEntry
+    VERSION_STRING = 1.0
+    FILE_GUID = 7d9c1bef-1c5c-49e1-8d10-3d2670067739
+
+[Sources]
+    MyUbaPpi.c
+
+[Packages]
+    MdePkg/MdePkg.dec
+
+[LibraryClasses]
+    PeimEntryPoint
+    DebugLib
+    PeiServicesLib
+    BaseMemoryLib
+    MemoryAllocationLib
+
+[Depex]
+    gEfiPeiMemoryDiscoveredPpiGuid

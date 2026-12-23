@@ -400,6 +400,7 @@ INF MdeModulePkg/Universal/SmbiosMeasurementDxe/SmbiosMeasurementDxe.inf
 # INF MyEventPkg/MyEventDxe/MyEventDxe.inf
 INF MyPciScanPkg/MyPciScanDxe/MyPciScanDxe.inf
 INF MyPciIoPkg/MyPciIoDxe/MyPciIoDxe.inf
+INF MyUbaPkg/MyUbaPpi/MyUbaPpi.inf
 ################################################################################
 
 [FV.FVMAIN_COMPACT]
