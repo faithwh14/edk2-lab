@@ -1,0 +1,32 @@
+[Defines]
+  INF_VERSION = 0x00010005
+  FILE_GUID = 10ff27ff-e17a-46f1-859d-da69dca7aadb
+  BASE_NAME = MyBifurInitPei
+  MODULE_TYPE = PEIM
+  ENTRY_POINT = MyBifurInitPeiEntry
+  VERSION_STRING = 1.0
+
+[Sources]
+  MyBifurInitPei.c
+
+[LibraryClasses]
+  DebugLib
+  PeimEntryPoint
+  BaseMemoryLib
+  MemoryAllocationLib
+  HobLib
+  PcdLib
+  PeiServicesLib
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MyBifurInitPkg/MyBifurInitPkg.dec
+
+[Ppis]
+  gEfiPeiMemoryDiscoveredPpiGuid
+
+[Pcd]
+  gMyBifurInitPkgTokenSpaceGuid.PcdBoardId
+
+[Depex]
+  TRUE

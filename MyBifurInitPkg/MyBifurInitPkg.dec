@@ -1,0 +1,11 @@
+[Defines]
+  DEC_SPECIFICATION = 0x00010005
+  PACKAGE_NAME = MyBifurInitPkg
+  PACKAGE_GUID = baf30fd2-0d0b-41aa-bcf5-19dc0a81e779
+  PACKAGE_VERSION = 0.1
+
+[Guids]
+  gMyBifurInitPkgTokenSpaceGuid = { 0x7c1e4b52, 0x93ad, 0x4f06, { 0xa8, 0x3d, 0x5b, 0xe2, 0x71, 0x0c, 0x94, 0xf6 }}
+
+[PcdsFixedAtBuild]
+  gMyBifurInitPkgTokenSpaceGuid.PcdBoardId|0|UINT8|0x00000001

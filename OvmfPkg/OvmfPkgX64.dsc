@@ -1207,3 +1207,4 @@
 MyPciScanPkg/MyPciScanDxe/MyPciScanDxe.inf
 MyPciIoPkg/MyPciIoDxe/MyPciIoDxe.inf
 MyUbaPkg/MyUbaPpi/MyUbaPpi.inf
+MyBifurInitPkg/MyBifurInitPei/MyBifurInitPei.inf
