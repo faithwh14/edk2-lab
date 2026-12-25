@@ -8,6 +8,7 @@
 #define PCI_DID_OFF         0x02
 #define PCI_COMMAND_OFF     0x04
 #define PCI_STATUS_OFF      0x06
+#define PCI_HDR_TYPE_OFF    0x0E
 #define PCI_CAP_OFF         0x34
 
 #define PCI_PCIE_CAP_ID     0x10
@@ -102,26 +103,73 @@ InspectHandle(
     EFI_Handle  *Handle
     )
 {
-    EFI_STATUS  Status;
-    EFI_PCI_IO_PROTOCOL PciIo;
+  EFI_STATUS          Status;
+  EFI_PCI_IO_PROTOCOL *PciIo;
 
-    UINT16  StatusReg;
+  UINT8   HdrTypeReg;
+  UINT16  StatusReg;
 
-    Status = gBS->HandleProtocol(
-        Handle, &EfiPciIoProtocolGuid, NULL, &PciIo
-    );
-    if (EFI_ERROR(Status)) {
-        DEBUG ((DEBUG_ERROR, "[MySwitchLabDxe]: Cant find pciioprotocol from this handle\n"));
-        return;
-    }
+  UINT16  PcieCapReg;
+  // UINTN   BirdgeCheck;
+  UINT8   PortType;
 
-    Status = PciIo->Pci.Read(PciIo, EfiPciIoWidthUint16, PCI_STATUS_OFF, 1, &StatusReg);
-    if (EFI_ERROR(Status)) {
-        DEBUG ((DEBUG_ERROR, "[MySwitchLabDxe]: Cant get the Status register\n"));
-        return;
-    }
+  Status = gBS->HandleProtocol(
+      Handle, &EfiPciIoProtocolGuid, NULL, &PciIo
+  );
+  if (EFI_ERROR(Status)) {
+      DEBUG ((DEBUG_ERROR, "[MySwitchLabDxe]: Cant find pciioprotocol from this handle\n"));
+      return;
+  }
 
+  Status = PciIo->Pci.Read(PciIo, EfiPciIoWidthUint8, PCI_HDR_TYPE_OFF, 1, &HdrTypeReg);
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "[MySwitchLabDxe]: Failed to get the headertype pcie config reading\n"));
+    return;
+  }
 
+  if ((HdrTypeReg & 0x7F) != 1) {
+    DEBUG ((DEBUG_INFO, "[MySwitchLabDxe]: This is endpoint, skip finding the ep under switch\n"));
+    return;
+  }
+
+  Status = PciIo->Pci.Read(PciIo, EfiPciIoWidthUint16, PCI_STATUS_OFF, 1, &StatusReg);
+  if (EFI_ERROR(Status)) {
+      DEBUG ((DEBUG_ERROR, "[MySwitchLabDxe]: Cant get the Status register\n"));
+      return;
+  }
+
+  if ((StatusReg & BIT(4)) == 0) {
+    DEBUG ((DEBUG_INFO, "[MySwitchLabDxe]: Capabilities not exist\n"));
+    return;
+  }
+
+  PcieCapReg = PcieCapWalk(PciIo);
+  if (PcieCapReg == 0xFFFF) {
+    DEBUG ((DEBUG_WARN, "[MySwitchLabDxe]: Pcie capabilities not eixst\n"));
+    return;
+  }
+
+  PortType = (UINT8)((PcieCapReg >> 4) & 0xF);
+
+  if (PortType == PCI_ROOTPORT_TYPE) {
+    DEBUG ((DEBUG_INFO, "[MySwitchLabDxe]: root port\n"));
+  } else if (PortType == PCI_UPSTREAM_TYPE) {
+    DEBUG ((DEBUG_INFO, "[MySwitchLabDxe]: upstream\n"));
+  } else if (PortType == PCI_DOWNSTREAM_TYPE) {
+    DEBUG ((DEBUG_INFO, "[MySwitchLabDxe]: downstream\n"));
+  }
+
+  // BridgeCheck = (PcieCapReg & ((BIT(3) - 1) << 4)) >> 4;
+  // if (BridgeCheck & BIT(0))
+  // if ((PcieCapReg & BIT(4)) == 0) {
+  //   DEBUG ((DEBUG_INFO, "[MySwitchLabDxe]: Rootport \n"));
+  // }
+  // if ((PcieCapReg & BIT(5)) == 0) {
+  //   DEBUG ((DEBUG_INFO, "[MySwitchLabDxe]: Upstream \n"));
+  // }
+  // if ((PcieCapReg & BIT(6)) == 0) {
+  //   DEBUG ((DEBUG_INFO, "[MySwitchLabDxe]: Downstream \n"));
+  // }
 }
 
 
@@ -132,15 +180,24 @@ OnProtocolInstalled(
     VOID*       Context
     )
 {
-    EFI_STATUS  Status;
-    EFI_HANDLE  Handle;
+  EFI_STATUS  Status;
+  EFI_HANDLE  *Handles;
+  UINTN       Size;
 
-    Status = gBS->LocateHandle(ByRegistration, mReg, NULL, &Handle);
-    if (EFI_ERROR(Status)) {
-        return;
-    }
+  UINTN       HandleCount;
 
+  // Status = gBS->LocateHandleBuffer(ByRegistration, mReg, NULL, &Handle);
+  Status = gBS->LocateHandleBuffer(
+    ByProtocol, &gEfiPciIoProtocolGuid, NULL, &Size, &Handles
+    );
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "[MySwitchLabPkg] Failed to locate the handles buffer from pciioprotocolguid\n"));
+    return;
+  }
 
+  for (HandleCount = 0; HandleCount < Size; HandleCount++) {
+    InspectHandle(Handles[HandleCount]);
+  }
 }
 
 VOID
@@ -152,7 +209,7 @@ OnIPMISend(
 {
     // IPMI Send mRecord
 }
-  
+
 EFI_STATUS
 EFIAPI
 MySwitchLabDxeEntryPoint(
