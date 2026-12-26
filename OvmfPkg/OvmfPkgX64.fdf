@@ -403,6 +403,7 @@ INF MyPciIoPkg/MyPciIoDxe/MyPciIoDxe.inf
 INF MyUbaPkg/MyUbaPpi/MyUbaPpi.inf
 # INF MyBifurInitPkg/MyBifurInitPei/MyBifurInitPei.inf
 INF MyHiiSetupPkg/MyHiiSetupDxe/MyHiiSetupDxe.inf
+INF MySmmPkg/MySmmDxe/MySmmDxe.inf
 ################################################################################
 
 [FV.FVMAIN_COMPACT]

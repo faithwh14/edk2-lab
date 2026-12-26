@@ -1,0 +1,6 @@
+[Defines]
+  DEC_SPECIFICATION = 0x00010005
+  PACKAGE_NAME      = MySmmPkg
+  PACKAGE_GUID      = ec29abfa-48b0-4a3a-bd8f-e8d14a7806a8
+  PACKAGE_VERSION   = 1.0
+

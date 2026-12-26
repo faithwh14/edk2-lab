@@ -1209,3 +1209,4 @@ MyPciIoPkg/MyPciIoDxe/MyPciIoDxe.inf
 MyUbaPkg/MyUbaPpi/MyUbaPpi.inf
 # MyBifurInitPkg/MyBifurInitPei/MyBifurInitPei.inf
 MyHiiSetupPkg/MyHiiSetupDxe/MyHiiSetupDxe.inf
+MySmmPkg/MySmmDxe/MySmmDxe.inf

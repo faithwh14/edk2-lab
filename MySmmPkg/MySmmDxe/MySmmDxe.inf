@@ -1,0 +1,23 @@
+[Defines]
+  INF_VERSION              = 0x00010005
+  BASE_NAME                = MySmmDxe
+  FILE_GUID                = 1fffd080-ab8b-4cf8-a01d-38b0135ef536
+  MODULE_TYPE              = DXE_SMM_DRIVER
+  VERSION_STRING           = 1.0
+  PI_SPECIFICATION_VERSION = 0x0001000A
+  ENTRY_POINT              = MySmmEntryPoint
+
+[Sources]
+  MySmmDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  DebugLib
+  IoLib
+  SmmServicesTableLib
+
+[Depex]
+  TRUE
