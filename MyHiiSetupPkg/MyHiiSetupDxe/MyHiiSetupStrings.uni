@@ -1,0 +1,11 @@
+#langdef en-US  "English"
+
+#string STR_FORMSET_TITLE       #language en-US "My HII Setup"
+#string STR_FORMSET_HELP        #language en-US "This is My Hii Setup Menu"
+#string STR_FORM_TITLE          #language en-US "Configuration"
+
+
+#string STR_VERBOSE_LOG_PROMPT  #language en-US "Verbose Log"
+#string STR_VERBOSE_LOG_HELP    #language en-US "Print extra [MyHiiSetup] lines in the SOL log"
+#string STR_DISABLE             #language en-US "Disabled"
+#string STR_ENABLE              #language en-US "Enabled"

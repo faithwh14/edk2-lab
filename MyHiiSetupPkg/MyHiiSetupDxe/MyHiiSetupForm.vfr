@@ -1,0 +1,28 @@
+// MyHiiSetupForm.vfr
+#include <Uefi/UefiMultiPhase.h>
+#include <Guid/HiiPlatformSetupFormset.h>
+#include "MyHiiSetupConfig.h"
+
+formset
+  guid = MY_HII_SETUP_FORMSET_GUID,
+  title = STRING_TOKEN(STR_FORMSET_TITLE),
+  help = STRING_TOKEN(STR_FORMSET_HELP),
+  classguid = EFI_HII_PLATFORM_SETUP_FORMSET_GUID,
+
+  efivarstore MY_HII_SETUP_CONFIG,
+    attribute = EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS,
+    name = MyHiiSetup,
+    guid = MY_HII_SETUP_VARIABLE_GUID;
+
+  form formid=1,
+    title = STRING_TOKEN(STR_FORM_TITLE);
+
+    oneof varid = MyHiiSetup.VerboseLog,
+      prompt = STRING_TOKEN(STR_VERBOSE_LOG_PROMPT),
+      help = STRING_TOKEN(STR_VERBOSE_LOG_HELP),
+      option text = STRING_TOKEN(STR_DISABLE), value = 0, flags = 0;
+      option text = STRING_TOKEN(STR_ENABLE), value = 1, flags = DEFAULT;
+    endoneof;
+  endform;
+
+endformset;

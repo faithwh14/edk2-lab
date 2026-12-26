@@ -1,0 +1,29 @@
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = MyHiiSetupDxe
+  MODULE_TYPE    = DXE_DRIVER
+  VERSION_STRING = 0.1
+  ENTRY_POINT    = MyHiiSetupDxeEntryPoint
+  FILE_GUID      = fa10f009-19d9-42f4-94f6-86f5240c5684
+
+[Sources]
+  MyHiiSetupDxe.c
+  MyHiiSetupConfig.h
+  MyHiiSetupForm.vfr
+  MyHiiSetupStrings.uni
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  MyHiiSetupPkg/MyHiiSetupPkg.dec
+
+[LibraryClasses]
+  DebugLib
+  UefiDriverEntryPoint
+  HiiLib
+  UefiRuntimeServicesTableLib
+
+[Depex]
+  gEfiVariableArchProtocolGuid AND
+  gEfiVariableWriteArchProtocolGuid
+
