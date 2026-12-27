@@ -1,0 +1,162 @@
+SMM.SmmInstallConfigurationTable  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmInstallConfigurationTable (
+  IN      CONST EFI_SMM_SYSTEM_TABLE2                *SystemTable,
+  IN      CONST EFI_GUID                             *Guid,
+  IN      VOID                                       *Table,
+  IN      UINTN                                      TableSize
+  );
+
+SMM.SmmAllocatePool  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmAllocatePool (
+  IN      EFI_MEMORY_TYPE                            PoolType,
+  IN      UINTN                                      Size,
+  OUT     VOID                                       **Buffer
+  );
+
+SMM.SmmFreePool  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmFreePool (
+  IN      VOID                                       *Buffer
+  );
+
+SMM.SmmAllocatePages  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmAllocatePages (
+  IN      EFI_ALLOCATE_TYPE                          Type,
+  IN      EFI_MEMORY_TYPE                            MemoryType,
+  IN      UINTN                                      Pages,
+  IN OUT  EFI_PHYSICAL_ADDRESS                       *Memory
+  );
+
+SMM.SmmFreePages  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmFreePages (
+  IN      EFI_PHYSICAL_ADDRESS                       Memory,
+  IN      UINTN                                      Pages
+  );
+
+SMM.SmmStartupThisAp  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmStartupThisAp (
+  IN      EFI_AP_PROCEDURE                           Procedure,
+  IN      UINTN                                      CpuNumber,
+  IN OUT  VOID                                       *ProcArguments OPTIONAL
+  );
+
+SMM.SmmInstallProtocolInterface  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmInstallProtocolInterface (
+  IN OUT  EFI_HANDLE                                 *Handle,
+  IN      EFI_GUID                                   *Protocol,
+  IN      EFI_INTERFACE_TYPE                         InterfaceType,
+  IN      VOID                                       *Interface
+  );
+
+SMM.SmmUninstallProtocolInterface  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmUninstallProtocolInterface (
+  IN      EFI_HANDLE                                 Handle,
+  IN      EFI_GUID                                   *Protocol,
+  IN      VOID                                       *Interface
+  );
+
+SMM.SmmHandleProtocol  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmHandleProtocol (
+  IN      EFI_HANDLE                                 Handle,
+  IN      EFI_GUID                                   *Protocol,
+  OUT     VOID                                       **Interface
+  );
+
+SMM.SmmRegisterProtocolNotify  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmRegisterProtocolNotify (
+  IN      CONST EFI_GUID                             *Protocol,
+  IN      EFI_SMM_NOTIFY_FN                          Function,
+  OUT     VOID                                       **Registration
+  );
+
+SMM.SmmLocateHandle  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmLocateHandle (
+  IN      EFI_LOCATE_SEARCH_TYPE                     SearchType,
+  IN      EFI_GUID                                   *Protocol OPTIONAL,
+  IN      VOID                                       *SearchKey OPTIONAL,
+  IN OUT  UINTN                                      *BufferSize,
+  OUT     EFI_HANDLE                                 *Buffer
+  );
+
+SMM.SmmLocateProtocol  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmmLocateProtocol (
+  IN      EFI_GUID                                   *Protocol,
+  IN      VOID                                       *Registration OPTIONAL,
+  OUT     VOID                                       **Interface
+  );
+
+SMM.SmiManage  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmiManage (
+  IN      CONST EFI_GUID                             *HandlerType,
+  IN      CONST VOID                                 *Context OPTIONAL,
+  IN OUT  VOID                                       *CommBuffer OPTIONAL,
+  IN OUT  UINTN                                      *CommBufferSize OPTIONAL
+  );
+
+SMM.SmiHandlerRegister  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmiHandlerRegister (
+  IN      EFI_SMM_HANDLER_ENTRY_POINT2               Handler,
+  IN      CONST EFI_GUID                             *HandlerType OPTIONAL,
+  OUT     EFI_HANDLE                                 *DispatchHandle
+  );
+
+SMM.SmiHandlerUnRegister  [PI]  MdePkg/Include/Pi/PiSmmCis.h
+EFI_STATUS
+gSmst->SmiHandlerUnRegister (
+  IN      EFI_HANDLE                                 DispatchHandle
+  );
+
+SMM.SmmIo.Mem.Read  [PI]  MdePkg/Include/Protocol/MmCpuIo.h
+EFI_STATUS
+gSmst->SmmIo.Mem.Read (
+  IN      CONST EFI_SMM_CPU_IO2_PROTOCOL             *This,
+  IN      EFI_SMM_IO_WIDTH                           Width,
+  IN      UINT64                                     Address,
+  IN      UINTN                                      Count,
+  IN OUT  VOID                                       *Buffer
+  );
+
+SMM.SmmIo.Mem.Write  [PI]  MdePkg/Include/Protocol/MmCpuIo.h
+EFI_STATUS
+gSmst->SmmIo.Mem.Write (
+  IN      CONST EFI_SMM_CPU_IO2_PROTOCOL             *This,
+  IN      EFI_SMM_IO_WIDTH                           Width,
+  IN      UINT64                                     Address,
+  IN      UINTN                                      Count,
+  IN OUT  VOID                                       *Buffer
+  );
+
+SMM.SmmIo.Io.Read  [PI]  MdePkg/Include/Protocol/MmCpuIo.h
+EFI_STATUS
+gSmst->SmmIo.Io.Read (
+  IN      CONST EFI_SMM_CPU_IO2_PROTOCOL             *This,
+  IN      EFI_SMM_IO_WIDTH                           Width,
+  IN      UINT64                                     Address,
+  IN      UINTN                                      Count,
+  IN OUT  VOID                                       *Buffer
+  );
+
+SMM.SmmIo.Io.Write  [PI]  MdePkg/Include/Protocol/MmCpuIo.h
+EFI_STATUS
+gSmst->SmmIo.Io.Write (
+  IN      CONST EFI_SMM_CPU_IO2_PROTOCOL             *This,
+  IN      EFI_SMM_IO_WIDTH                           Width,
+  IN      UINT64                                     Address,
+  IN      UINTN                                      Count,
+  IN OUT  VOID                                       *Buffer
+  );
+
+(19 match)

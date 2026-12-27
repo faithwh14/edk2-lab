@@ -1,40 +1,78 @@
+/** @file
+  MySmmDxe - registers one root SMI handler and answers software SMI 0x55.
+**/
+
+// 1. INCLUDES
+//    - the base header for SMM drivers (not PiDxe.h)
+//    - one library for each: gSmst, DEBUG, reading an I/O port
+// #include <Uefi.h>
 #include <PiSmm.h>
+#include <Library/SmmServicesTableLib.h>
 #include <Library/DebugLib.h>
 #include <Library/IoLib.h>
-#include <Library/SmmServicesTableLib.h>
+// #include <Library/UefiDriverEntryPoint.h>
 
-#define SMI_CMD_PORT  0xB2
-#define MY_SMI_CMD    0x55
+// 2. MACROS
+//    - the software SMI port number
+//    - my SMI value
+#define SW_SMI_PORT   0xB2
+#define SW_SMI_VALUE  0x55
 
-STATIC EFI_STATUS
+
+// 3. GLOBALS
+//    - something to keep the DispatchHandle in
+//    - bonus: a counter, how many times my SMI came
+STATIC EFI_HANDLE mDispatchHandle;
+STATIC UINTN      mCounter = 0;
+
+// 4. HANDLER        look up: uf EFI_SMM_HANDLER_ENTRY_POINT2
+//    4a. read the SMI value from the port      look up: uf IoRead8
+//    4b. not my value?  -> return "not mine", others still get asked
+//    4c. my value?      -> print one [MySmm] line
+//    4d. return "mine, done"
+EFI_STATUS
 EFIAPI
-MySmiHandler (
-  IN     EFI_HANDLE  DispatchHandle,
-  IN     CONST VOID  *Context        OPTIONAL,
-  IN OUT VOID        *CommBuffer     OPTIONAL,
-  IN OUT UINTN       *CommBufferSize OPTIONAL
+MySmiHandler(
+  IN EFI_HANDLE   DispatchHandle,
+  IN CONST VOID   *Context OPTIONAL,
+  IN OUT VOID     *ComBuffer OPTIONAL,
+  IN OUT UINTN    *ComBufferSize OPTIONAL
   )
 {
-  if (IoRead8 (SMI_CMD_PORT) != MY_SMI_CMD) {
-    return EFI_WARN_INTERRUPT_SOURCE_PENDING;    // not mine
+  UINT8       PortValue;
+
+  PortValue = IoRead8(SW_SMI_PORT);
+  if (PortValue != SW_SMI_VALUE) {
+    return EFI_WARN_INTERRUPT_SOURCE_PENDING;
   }
 
-  DEBUG ((DEBUG_INFO, "[MySmm] SMI 0x%x handled\n", MY_SMI_CMD));
+  mCounter++;
+  DEBUG ((DEBUG_INFO, "[MySmm] Counter %d\n", mCounter));
+
   return EFI_SUCCESS;
 }
 
+// 5. ENTRY POINT    (ImageHandle, SystemTable)
+//    5a. print [MySmm] Entry
+//    5b. register my handler as a ROOT handler      look up: uf SmiHandlerRegister
+//    5c. print the Status with %r
+//    5d. return Status
+
 EFI_STATUS
 EFIAPI
-MySmmEntryPoint (
-  IN EFI_HANDLE        ImageHandle,
-  IN EFI_SYSTEM_TABLE  *SystemTable
+MySmmDxeEntryPoint(
+  IN EFI_HANDLE         ImageHandle,
+  IN EFI_SYSTEM_TABLE   *SystemTable
   )
 {
-  EFI_STATUS  Status;
-  EFI_HANDLE  DispatchHandle = NULL;
+  EFI_STATUS Status;
 
-  DEBUG ((DEBUG_INFO, "[MySmm] Entry\n"));
-  Status = gSmst->SmiHandlerRegister (MySmiHandler, NULL, &DispatchHandle);
-  DEBUG ((DEBUG_INFO, "[MySmm] Register: %r\n", Status));
-  return Status;
+  Status = gSmst->SmiHandlerRegister(
+    MySmiHandler, NULL, &mDispatchHandle
+  );
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "Something is wrong\n"));
+  }
+
+  return EFI_SUCCESS;
 }
