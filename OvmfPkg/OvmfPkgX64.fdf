@@ -404,6 +404,7 @@ INF MyUbaPkg/MyUbaPpi/MyUbaPpi.inf
 # INF MyBifurInitPkg/MyBifurInitPei/MyBifurInitPei.inf
 INF MyHiiSetupPkg/MyHiiSetupDxe/MyHiiSetupDxe.inf
 INF MySmmPkg/MySmmDxe/MySmmDxe.inf
+INF MySmmPkg/MySmmCallerApp/MySmmCallerApp.inf
 ################################################################################
 
 [FV.FVMAIN_COMPACT]

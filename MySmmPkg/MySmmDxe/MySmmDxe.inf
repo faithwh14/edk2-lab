@@ -12,12 +12,18 @@
 
 [Packages]
   MdePkg/MdePkg.dec
+  MySmmPkg/MySmmPkg.dec
 
 [LibraryClasses]
   UefiDriverEntryPoint
   DebugLib
   IoLib
   SmmServicesTableLib
+  BaseMemoryLib
+  SmmMemLib
+
+[Guids]
+  gMySmmCommGuid
 
 [Depex]
   TRUE

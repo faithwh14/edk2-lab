@@ -1,0 +1,26 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MySmmCallerApp
+  FILE_GUID                      = 72F909D0-5145-4D34-943F-EC0D277AE06C
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = MySmmCallerAppEntryPoint
+
+[Sources]
+  MySmmCallerApp.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MySmmPkg/MySmmPkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  BaseMemoryLib
+
+[Protocols]
+  gEfiSmmCommunicationProtocolGuid
+
+[Guids]
+  gMySmmCommGuid
