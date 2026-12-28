@@ -12,6 +12,7 @@
 #include <Library/UefiLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Protocol/SmmCommunication.h>
+#include <Library/DebugLib.h>
 
 #include "Guid/MySmmComm.h"
 
@@ -37,7 +38,8 @@ MySmmCallerAppEntryPoint(
     &gEfiSmmCommunicationProtocolGuid, NULL, (VOID**)&SmmComm
   );
   if (EFI_ERROR(Status)) {
-    //
+    DEBUG ((DEBUG_ERROR, "[MySmmCallApp] LocateProtocol: %r\n", Status));
+    return Status;
   }
 
 //    2b. CommSize = OFFSET_OF (EFI_SMM_COMMUNICATE_HEADER, Data) + my struct
@@ -45,6 +47,10 @@ MySmmCallerAppEntryPoint(
 
 //    2c. allocate Header, type EfiRuntimeServicesData, check Status
   Status = gBS->AllocatePool(EfiRuntimeServicesData, CommSize, (VOID**)&Header);
+  if (EFI_ERROR(Status)) {
+    DEBUG ((DEBUG_ERROR, "[MySmmCallApp] locate:%r\n", Status));
+    return Status;
+  }
 
 //    2d. header: copy my GUID into HeaderGuid, set MessageLength
   CopyGuid (&Header->HeaderGuid, &gMySmmCommGuid);
@@ -62,7 +68,8 @@ MySmmCallerAppEntryPoint(
 //    2f. Communicate, keep the Status
   Status = SmmComm->Communicate(SmmComm, Header, &CommSize);
   if (EFI_ERROR(Status)) {
-    Print (L"Locate: %r\n", Status);
+    Print (L"Communicate: %r\n", Status);
+    gBS->FreePool (Header);
     return Status;
   }
 
