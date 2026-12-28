@@ -19,6 +19,7 @@ typedef struct {
   UINT32   SecondNumber;
   UINT32   Sum;
   UINT32   Result;
+  UINTN    CallCount;
 } MY_SMM_COMM_DATA;
 
 // 3. extern my GUID: gMySmmCommGuid

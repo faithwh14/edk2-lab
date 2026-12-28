@@ -18,6 +18,7 @@
   UefiBootServicesTableLib
   UefiLib
   BaseMemoryLib
+  DebugLib
 
 [Protocols]
   gEfiSmmCommunicationProtocolGuid

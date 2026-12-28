@@ -22,6 +22,9 @@
   BaseMemoryLib
   SmmMemLib
 
+[Protocols]
+  gEfiSmmReadyToLockProtocolGuid
+
 [Guids]
   gMySmmCommGuid
 
