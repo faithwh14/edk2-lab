@@ -1,0 +1,27 @@
+[Defines]
+  INF_VERSION = 0x00010005
+  FILE_GUID = c8f3c2c3-a4e5-4ee3-882d-e8047e72abc2
+  BASE_NAME = MySmbiosType11Dxe
+  MODULE_TYPE = DXE_DRIVER
+  ENTRY_POINT = MySmbiosType11DxeEntryPoint
+
+[Sources]
+  MySmbiosType11Dxe.c
+
+[Protocols]
+  gEfiSmbiosProtocolGuid
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MySmbiosPkg/MySmbiosPkg.dec
+
+[LibraryClasses]
+  DebugLib
+  UefiDriverEntryPoint
+  MemoryAllocationLib
+  BaseMemoryLib
+  UefiBootServicesTableLib
+  BaseLib
+
+[Depex]
+  gEfiSmbiosProtocolGuid

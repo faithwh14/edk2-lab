@@ -1211,3 +1211,4 @@ MyUbaPkg/MyUbaPpi/MyUbaPpi.inf
 MyHiiSetupPkg/MyHiiSetupDxe/MyHiiSetupDxe.inf
 MySmmPkg/MySmmDxe/MySmmDxe.inf
 MySmmPkg/MySmmCallerApp/MySmmCallerApp.inf
+MySmbiosPkg/MySmbiosType11Dxe/MySmbiosType11Dxe.inf
