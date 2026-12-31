@@ -1,0 +1,12 @@
+[Defines]
+  DEC_SPECIFICATION = 0x00010005
+  PACKAGE_NAME = MyBootTracePkg
+  PACKAGE_GUID = 0c4196e2-be4c-4552-9fd2-d33db91c6080
+  PACKAGE_VERSION = 0.1
+
+[Includes]
+  MyBootTracePkg/Includes
+
+[Guids]
+
+[Protocols]

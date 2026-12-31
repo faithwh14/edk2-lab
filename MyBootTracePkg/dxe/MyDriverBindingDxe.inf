@@ -1,0 +1,24 @@
+[Defines]
+  INF_VERSION = 0x00010005
+  FILE_GUID = 5150e2d4-a0f1-4537-a28f-e717344c2525
+  BASE_NAME = MyDriverBindingDxe
+  MODULE_TYPE = DXE_DRIVER
+  ENTRY_POINT = MyDriverBindingDxeEntryPoint
+
+[Sources]
+  MyDriverBindingDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MyBootTracePkg/MyBootTracePkg.dec
+
+[LibraryClasses]
+  DebugLib
+  UefiDriverEntryPoint
+  UefiLib
+
+[Protocols]
+  gEfiPciIoProtocolGuid
+
+[Depex]
+  gEfiPciIoProtocolGuid
