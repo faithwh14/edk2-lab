@@ -1,0 +1,10 @@
+
+#langdef en-US "English"
+
+#string STR_FORMSET_TITLE             #language en-US "Link Health"
+#string STR_FORMSET_HELP              #language en-US "Shows the PCIe Link Status"
+#string STR_FORM_TITLE                #language en-US "Link Health Status"
+
+#string STR_LINK_HEALTH_STATUS_TITLE  #language en-US "Link Status"
+#string STR_LINK_HEALTH_STATUS_VALUE  #language en-US "Not read yet"
+#string STR_LINK_HEALTH_STATUS_HELP   #language en-US "Current speed and width of the link"

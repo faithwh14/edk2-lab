@@ -1,0 +1,7 @@
+#ifndef MY_LINK_HEALTH_HII_H_
+#define MY_LINK_HEALTH_HII_H_
+
+#define MY_LINK_HEALTH_GUID \
+  { 0x8a0f44d1, 0x1fd8, 0x4a70, { 0xb1, 0xe5, 0x4b, 0x75, 0x82, 0x2c, 0x7e, 0x72 }}
+
+#endif  // MY_LINK_HEALTH_HII_H_

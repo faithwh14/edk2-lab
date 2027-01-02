@@ -1,0 +1,20 @@
+// MyLinkHealthHiiForm vfr
+
+#include <Uefi/UefiMultiPhase.h>
+
+#include "MyLinkHealthHii.h"
+
+formset
+  guid = MY_LINK_HEALTH_GUID,
+  title = STRING_TOKEN(STR_FORMSET_TITLE),
+  help = STRING_TOKEN(STR_FORMSET_HELP),
+
+  form formid = 1,
+    title = STRING_TOKEN(STR_FORM_TITLE);
+    text
+      help = STRING_TOKEN(STR_LINK_HEALTH_STATUS_HELP),
+      text = STRING_TOKEN(STR_LINK_HEALTH_STATUS_TITLE),
+      text = STRING_TOKEN(STR_LINK_HEALTH_STATUS_VALUE);
+  endform;
+
+endformset;
